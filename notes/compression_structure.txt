@@ -1,0 +1,117 @@
+# Structural characterisation of compressed alphabets
+
+## Summary
+
+The 4-symbol parity observer {vis1, vis2, H_odd, H_even} retains
+100.0% of the transformed sequence irreversibility (sigma_KLD) at
+every forcing value tested.  This is an exact structural invariant.
+
+Threshold-2 (5 symbols) retains 98.76%.  This is a practical
+near-match driven by the tiny probability mass at n >= 3.
+
+## Exactness verification
+
+Parity/H_n ratio across 21 forcing values:
+  min = 1.000000000000
+  max = 1.000000000000
+  max deviation from 1.0 = 1.11e-14
+
+## Why parity retains 100% of sigma_aff
+
+The hidden block has two states (3, 4) with parameters:
+  r3 = 0.013807  (internal transition probability at state 3)
+  r4 = 0.901442  (internal transition probability at state 4)
+  r  = r3*r4 = 0.01244595
+
+The block alternates deterministically: 4 -> 3 -> 4 -> 3 -> ...
+For entry from vis 1 (always starts at state 4):
+  - Odd n: last hidden state = 4.  Exit distribution = (8/8.2, 0.2/8.2).
+  - Even n: last hidden state = 3. Exit distribution = (0, 1).
+For entry from vis 2 (mixed start):
+  - The mixture weights P(start=s | H_n, vis2) are the same for all n of
+    the same parity, because the geometric factors r^((n-1)/2) cancel in
+    the ratio.  So the exit distribution depends only on parity.
+
+Consequence: The doublet transition matrix P(k|ij) for the 4-symbol
+parity chain {vis1, vis2, H_odd, H_even} captures all the information
+in the full H_n doublet chain.  sigma_aff is identical.
+
+This is a structural invariant of any two-state hidden block with
+deterministic internal alternation.  It does not require special rate
+values - it follows from the topology.
+
+## Why hybrid-k+parity is also exact
+
+All hybrid-k+parity alphabets retain parity information for n > k
+and keep full run-length resolution for n <= k.  Since parity already
+captures 100% of sigma_aff, adding more resolution cannot lose information.
+The extra symbols are redundant but not harmful.
+
+More precisely: the hybrid doublet chain has a finer state space than
+parity, so its sigma_aff >= parity sigma_aff.  But parity sigma_aff =
+full H_n sigma_aff (the maximum), so hybrid sigma_aff = full H_n too.
+
+## Why threshold-2 retains 98.76% (not 100%)
+
+Threshold-2 keeps H_1 and H_2 distinct, lumps H_(>=3) into one symbol.
+The lump group mixes odd n (3,5,7,...) and even n (4,6,8,...).
+
+For entry from vis 1:
+  - odd n >= 3: exit dist = (8/8.2, 0.2/8.2)  [last = state 4]
+  - even n >= 4: exit dist = (0, 1)             [last = state 3]
+The lumped exit distribution is a mixture of these two, weighted by the
+geometric run-length probabilities.
+
+The mixture weights:
+  P(odd>=3 | vis1) = r * (1-r4)/(1-r) = 1.242103e-03
+  P(even>=4 | vis1) = r * r4*(1-r3)/(1-r) = 1.120385e-02
+
+Because r = 1.244595e-02 is very small, the n>=3 group has negligible mass
+(~1.2% of hidden excursions).  The loss is proportional to the KLD between
+the odd-exit and even-exit distributions weighted by this small mass.
+
+For entry from vis 2, the situation is similar but with different mixture
+weights.  The total retention is 98.76%, not 100%.
+
+Key insight: threshold-2 is near-exact not because it approximates parity
+well, but because the n>=3 tail has tiny probability.  At stall, 98.76%
+of excursions have n <= 2.
+
+## Why threshold-1 retains less (~86%)
+
+Threshold-1 lumps H_1 with H_2 and everything above.  Now the lump
+mixes n=1 (exit from state 4) with n=2 (exit from state 3), which have
+very different exit distributions:
+  n=1 from vis1: (8/8.2, 0.2/8.2) ~= (0.976, 0.024)
+  n=2 from vis1: (0, 1)
+
+The n=1 and n=2 populations are both substantial (~10% and ~89% respectively),
+so the mixture substantially blurs the exit-distribution contrast.  This is
+a large information loss, not a tail effect.
+
+## Ranked shortlist at stall
+
+Rank                          Name  Size     sig_aff   Retention
+--------------------------------------------------------------------
+   1               hybrid-3+parity     7      7.4102  100.0000%
+   2               hybrid-5+parity     9      7.4102  100.0000%
+   3               hybrid-4+parity     8      7.4102  100.0000%
+   4                        parity     4      7.4102  100.0000%
+   5               hybrid-2+parity     6      7.4102  100.0000%
+   6               hybrid-1+parity     5      7.4102  100.0000%
+   7                   threshold-8    11      7.4102  100.0000%
+   8                   threshold-7    10      7.4102  100.0000%
+   9                   threshold-6     9      7.4102   99.9998%
+  10                   threshold-5     8      7.4100   99.9965%
+  11        resolve-{1,2,4,6}+lump     7      7.4098   99.9945%
+  12                   threshold-4     7      7.4091   99.9845%
+  13        resolve-{1,2,3,4}+lump     7      7.4091   99.9845%
+  14          resolve-{1,2,4}+lump     6      7.3971   99.8223%
+  15                   threshold-3     6      7.3894   99.7191%
+  16          resolve-{1,2,3}+lump     6      7.3894   99.7191%
+  17            resolve-{2,4}+lump     5      7.3775   99.5580%
+  18                   threshold-2     5      7.3180   98.7554%
+  19            resolve-{1,2}+lump     5      7.3180   98.7554%
+  20              resolve-{2}+lump     4      6.3523   85.7225%
+
+Reference (full H_n): 7.4102

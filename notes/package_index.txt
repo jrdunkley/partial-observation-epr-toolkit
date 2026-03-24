@@ -1,0 +1,82 @@
+PACKAGE INDEX
+=============
+
+
+OPERATOR ENTRY POINTS
+---------------------
+
+    README.txt         Quick-start guide and tool-level summary
+    QUICK_START.txt    What to run, in what order, what each piece says
+    run_package.py     Single entry point: doctor, exact, validate, compress, ratchet, design, all
+    package_doctor.py  Fast integrity and environment checks
+    requirements.txt   Minimal Python dependencies
+
+
+CANONICAL MODULES
+-----------------
+
+File                       Role                                        Depends on
+----                       ----                                        ----------
+benchmark_exact.py         Sole source of exact 4-state truth.         numpy, scipy
+                           63 acceptance tests.
+
+estimator_validation.py    Canonical finite-data calibration harness.   benchmark_exact
+                           3 forcing x 4 lengths x 16 reps = 192       matplotlib
+                           runs. Reports 6 estimator channels.
+
+alphabet_compression.py    Structural characterisation of               benchmark_exact
+                           compression. Technical note.
+
+ratchet_exact.py           Flashing ratchet: exact decomposition,       numpy, scipy
+                           compression search.
+
+observer_design.py         Heuristic lift search. Recovers parity-4,    benchmark_exact
+                           fails on ratchet.                            ratchet_exact
+
+
+TECHNICAL NOTES  (in notes/)
+----------------------------
+
+File                          Content
+----                          -------
+theorem_spine.txt             Theorem spine aligned to the canonical code.
+minimal_memory_note.txt       Formal statement of the finite-memory lift problem.
+compression_structure.txt     Exact parity-4, near-exact threshold-2, ratchet contrast.
+observer_design_notes.txt     Scope and limits of the current heuristic design layer.
+validation_summary.txt        Canonical validation configuration and acceptance picture.
+
+
+GENERATED FIGURES  (in figures/)
+---------------------------------
+
+    alphabet_compression.pdf / .png
+    ratchet_exact.pdf / .png
+    estimator_validation.pdf / .png
+    estimator_validation_variance.pdf / .png
+
+
+VALIDATION CONFIGURATION
+-------------------------
+
+The shipped validation harness uses 3 forcing values, 4 trajectory
+lengths, and 16 repeats.  Any note that describes a heavier historical
+harness does not match the current package.
+
+
+PACKAGE CONTENTS
+----------------
+
+This package contains code modules (*.py in root), notes/ (technical
+notes), figures/ (generated plots), papers/,
+README.txt, QUICK_START.txt, requirements.txt, package_doctor.py,
+and run_package.py.
+
+
+DEPENDENCY GRAPH
+----------------
+
+    benchmark_exact  (root, no internal deps)
+      |
+      +-- estimator_validation
+      +-- alphabet_compression
+      +-- observer_design --+-- ratchet_exact (independent of benchmark_exact)

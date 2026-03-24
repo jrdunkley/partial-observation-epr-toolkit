@@ -1,0 +1,110 @@
+QUICK START
+===========
+
+This is the toolkit for the partial-information irreversibility project.  It has two models, five code modules, and a handful of notes.
+Everything runs from the package/ folder.
+
+
+WHAT YOU NEED
+-------------
+
+    Python 3.9+
+    numpy, scipy, matplotlib
+
+    pip install -r requirements.txt
+
+
+WHAT TO RUN (IN ORDER)
+----------------------
+
+Step 1.  Check the environment.
+
+    python run_package.py doctor
+
+    This imports every module, runs the 63 acceptance tests on the
+    exact benchmark, checks that all expected files are present, and
+    scans for stale claims. If everything says PASS, the package is
+    consistent.
+
+Step 2.  See the exact benchmark truth.
+
+    python run_package.py exact
+
+    Prints the canonical 4-state decomposition at every forcing value,
+    including the stall point.  Runs the full acceptance test suite.
+    This is the sole source of truth for every number in the package.
+
+Step 3.  See the compression result.
+
+    python run_package.py compress
+
+    Shows why the 4-symbol parity observer is exact and why threshold-2
+    is near-exact.  Generates figures/alphabet_compression.pdf and
+    saves the structural characterisation to notes/compression_structure.txt.
+
+Step 4.  See the ratchet contrast.
+
+    python run_package.py ratchet
+
+    Builds the flashing-ratchet semi-Markov chain, prints the exact
+    decomposition, runs the compression search showing that no compact
+    observer does well.  Generates figures/ratchet_exact.pdf.
+
+Step 5.  See the observer-design search.
+
+    python run_package.py design
+
+    Runs the heuristic lift search on both models.  On the 4-state
+    benchmark it recovers parity as the optimal 2-partition at 100%
+    retention. On the ratchet it shows 16% (4-symbol) and 53%
+    (5-symbol) -- informative failure.
+
+Step 6.  Run the finite-data validation.
+
+    python run_package.py validate
+
+    Simulates trajectories and compares 6 estimator channels against
+    exact targets.  192 runs total (3 forcing x 4 lengths x 16 reps).
+    This is the slowest step (~1-2 minutes).  Generates
+    figures/estimator_validation.pdf and a convergence table.
+
+Or run everything at once:
+
+    python run_package.py all
+
+--------------------------
+
+benchmark_exact.py
+    "Here are the exact numbers.  63 acceptance tests confirm them."
+
+alphabet_compression.py
+    "The parity observer captures 100% of the transformed signal.
+     This is structural, not numerical.  Threshold-2 gets 98.76%."
+
+ratchet_exact.py
+    "The ratchet does not have a compact exact observer.  Best 4-symbol
+     retention is only 16%.  The mechanism is different."
+
+observer_design.py
+    "A systematic search recovers parity on the benchmark and fails
+     on the ratchet.  This is early evidence, not a theorem."
+
+estimator_validation.py
+    "Finite data: parity-4 tracks the exact target cleanly.  CG sigma_WTD
+     is the fragile channel.  The harness is deliberately restrained."
+
+NUMBERS AT A GLANCE (stall point, 4-state benchmark)
+---------------------------------------------------------
+
+    EPR                          = 76.107432
+    CG sigma_KLD                 =  0.874846
+    Transformed sigma_KLD        =  7.410250
+    Parity-4 sigma_KLD           =  7.410250  (= 100% of transformed)
+    Threshold-2 retention        = 98.755405%
+
+Ratchet at V_max = 5:
+
+    EPR                          =  0.427275
+    Full-micro sigma_aff         =  0.050319  (11.78% of EPR)
+    Best 4-symbol retention      = 16.01%
+    Best 5-symbol retention      = 53.40%

@@ -1,0 +1,170 @@
+THE MINIMAL-MEMORY LIFT PROBLEM FOR COARSE-GRAINED IRREVERSIBILITY
+===================================================================
+
+Technical note on the finite-memory lift problem.
+
+
+1. SETUP
+--------
+
+Let X(t) be a finite-state CTMC on n microstates with generator Q and
+unique stationary distribution pi.  Let phi: {1,...,n} -> {1,...,m} be a
+deterministic coarse-graining (m < n).  The CG process Y(t) = phi(X(t))
+is a semi-Markov process on m macrostates.
+
+The KLD estimator of Bisker et al. (2024) decomposes the CG-accessible
+entropy production rate as:
+
+    sigma_KLD = sigma_aff + sigma_WTD
+
+where sigma_aff is the sequence-order contribution (from the conditional
+transition probabilities of the embedded CG chain) and sigma_WTD is the
+waiting-time distribution contribution (from the conditional holding-time
+densities at each triplet).
+
+Both are non-negative.  sigma_KLD <= sigma_tot (the full microscopic EPR).
+
+
+2. THE TRANSFORMED OBSERVER
+----------------------------
+
+Bisker et al. define the "transformed" CG process by replacing the CG
+alphabet with one that resolves the entry and exit microstates at each
+sojourn.  For a CG state a, the transformed observer distinguishes each
+(entry_micro, exit_micro) pair during the sojourn in a.
+
+This is equivalent to building the semi-Markov embedded chain on the
+micro-resolved sojourn states.  We call this the "transformed sigma_KLD".
+
+Key fact (model-dependent): sigma_WTD^{transformed} may or may not vanish.
+
+
+3. THE MEMORY PROBLEM
+---------------------
+
+The transformed observer typically requires a large or unbounded symbol
+set (one symbol per possible hidden trajectory during a sojourn).  In
+practice, Bisker et al. truncate to H_n for n up to some cutoff.
+
+Question: Given a CG process, does there exist a finite-memory lift
+of the CG alphabet -- a map psi: CG_state x finite_memory -> {1,...,k}
+with k small -- such that:
+
+    sigma_aff^{psi} >= (1 - epsilon) * sigma_aff^{transformed}
+
+for some specified tolerance epsilon?
+
+More precisely:
+
+Definition (finite-memory lift).  A finite-memory lift of order p
+for the CG process Y is a function
+
+    psi: S^{p+1} -> {1,...,k}
+
+where S is the CG state space, that maps each (p+1)-tuple of consecutive
+CG states to one of k symbols.  The lifted process Z_t = psi(Y_{t-p},...,Y_t)
+is a semi-Markov process on k states.  We call k the "lift size" and p the
+"lift order".
+
+The original CG process is the lift with p=0, k=m (identity map).
+The transformed observer is the lift with p -> infinity, k -> infinity
+(in general).
+
+Optimisation target: Given a memory budget (k, p), find the lift psi
+that maximises sigma_aff^{psi}.  The retention of a lift is
+
+    R(psi) = sigma_aff^{psi} / sigma_aff^{transformed}
+
+
+4. WHAT THE TWO MODELS SHOW
+----------------------------
+
+4-state unicyclic benchmark (positive case)
+
+    Structure: 4 microstates, 2 visible, 2 hidden.  The hidden block has
+    a 2x2 sub-generator with deterministic alternation.  In the benchmark,
+    entry from visible state 1 always starts in hidden state 4, while
+    entry from visible state 2 starts in a fixed mixture over hidden
+    states 3 and 4.
+
+    Results:
+
+    - sigma_WTD^{transformed} = 0 exactly.  The forward and reverse
+      conditional WTDs match at every triplet because the hidden block's
+      rate multisets are identical under time reversal.
+
+    - The exact compact lift is the 4-symbol parity observer
+      {vis1, vis2, H_odd, H_even}, evaluated as a second-order chain on
+      visible/hidden doublets.  It achieves R = 1.0 exactly.
+
+    - Structural reason: exit probabilities from the hidden block depend
+      only on the parity of the run length.  This is because the 2-state
+      hidden block alternates deterministically between its two states.
+      Odd runs exit from the entry state; even runs exit from the other.
+      All higher moments of the run length are irrelevant for the
+      conditional transition law.
+
+    - The lift is optimal: no lift with fewer symbols achieves R = 1.
+      The CG observer (k=3, p=0) achieves R = sigma_aff^{CG} / sigma_aff^{trans}.
+      At stall, sigma_aff^{CG} = 0 exactly (the visible current vanishes,
+      so the CG embedded chain is reversible), giving R = 0%.  Away from
+      stall, sigma_aff^{CG} is nonzero but still small relative to the
+      transformed target (e.g. ~0.70 / 7.52 ~ 9% below stall).
+
+Flashing ratchet (negative case)
+
+    Structure: 6 microstates, 3 positions x {ON, OFF}.  The hidden degree
+    of freedom (ON/OFF) switches stochastically at rate 1 in both directions.
+
+    Results:
+
+    - sigma_WTD^{transformed} > 0.  The semi-Markov sigma_aff captures
+      only 8-16% of EPR (depending on forcing).  Most irreversibility is
+      in timing and within-position dynamics.
+
+    - No small lift achieves high retention of sigma_aff.  The best
+      4-symbol lift (resolve ON/OFF at one position) achieves R ~ 16%.
+      The best 5-symbol lift achieves R ~ 53%.
+
+    - Structural reason: the hidden ON/OFF transitions are single-step
+      and stochastic.  There is no deterministic alternation, no run-length
+      structure, and no parity collapse.  The conditional transition
+      probabilities depend on the full ON/OFF occupation history during
+      the sojourn, not on any finite summary of it.
+
+
+5. THE CLASSIFICATION QUESTION
+------------------------------
+
+The contrast between the two models suggests a classification problem:
+
+    For which partially observed CTMCs does there exist a finite-memory
+    lift of bounded size that achieves R >= 1 - epsilon?
+
+Candidate discriminating features:
+
+    (a) Deterministic vs stochastic hidden dynamics.  If the hidden
+        block has deterministic trajectories conditional on entry/exit
+        states, the conditional transition law may depend on a finite
+        summary statistic (like parity).  Stochastic hidden dynamics
+        generally destroy this compression.
+
+    (b) Spectral gap of the hidden block.  If the hidden block mixes
+        quickly (large spectral gap relative to exit rates), the exit
+        distribution becomes nearly independent of the entry state after
+        a short transient.  This could allow a low-order lift.
+
+    (c) Dimensionality of the hidden block.  The 4-state model has
+        a 2-dimensional hidden block (2 hidden states), which is the
+        minimal dimension for nontrivial dynamics.  The ratchet also has
+        2 hidden states per position (ON/OFF), but the critical difference
+        is the deterministic vs stochastic structure, not the dimension.
+
+    (d) Symmetry.  The parity invariant in the 4-state model is a
+        Z_2 symmetry of the hidden block dynamics.  More general finite
+        symmetries could give analogous compressions.
+
+The immediate next step is not to solve this classification in general,
+but to build a heuristic search that, given a model, finds the best
+lift within a specified (k, p) budget.  The heuristic should recover
+parity-4 on the benchmark and fail gracefully on the ratchet.

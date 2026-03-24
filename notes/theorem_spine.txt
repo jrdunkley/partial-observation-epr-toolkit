@@ -1,0 +1,240 @@
+BENCHMARK THEOREM SPINE
+=======================
+
+Aligned to the canonical layer in benchmark_exact.py for the 4-state
+benchmark and ratchet_exact.py for the ratchet contrast.
+
+
+SCOPE
+-----
+
+This note records the package-level claims that are currently strong
+enough to treat as locked.
+
+For the 4-state benchmark, every numerical value and every structural
+statement below is downstream of benchmark_exact.py.
+
+For the ratchet contrast, every numerical value below is downstream of
+ratchet_exact.py at the semi-Markov embedded-chain level.
+
+This note is not the place for speculative claims or outdated benchmark
+values.
+
+
+CLAIM 1.  Exact 4-state decomposition under full coarse graining
+-----------------------------------------------------------------
+
+For the 4-state benchmark, the full coarse-grained observer
+{1, 2, H} has an exact semi-Markov KLD decomposition
+
+    sigma_KLD^CG = sigma_aff^CG + sigma_WTD^CG .
+
+At the visible-current stall point
+
+    x* = -0.461913789749
+
+the canonical exact values are
+
+    EPR            = 76.107432
+    sigma_aff^CG   = 0
+    sigma_WTD^CG   = 0.874846
+    sigma_KLD^CG   = 0.874846
+
+So at stall, the full-CG irreversibility is entirely in the waiting-time
+channel.
+
+This is a benchmark fact, not an approximation.
+
+Numerical backing: benchmark_exact.py, all_exact(stall_x()),
+acceptance tests 3, 4, and 6.
+
+
+CLAIM 2.  Transformed 4-state irreversibility is purely sequence-level
+----------------------------------------------------------------------
+
+For the transformed observer built from the hidden-run symbols H_n,
+
+    sigma_WTD^transformed = 0
+
+exactly, for every forcing value tested in the canonical layer.
+
+Therefore
+
+    sigma_KLD^transformed = sigma_aff^transformed .
+
+The transformed gain over full-CG in the 4-state benchmark is therefore
+purely sequence-level.
+
+At stall,
+
+    sigma_KLD^transformed               = 7.410250
+    sigma_KLD^transformed / sigma_KLD^CG = 8.47
+    sigma_KLD^transformed / EPR          = 9.74%
+
+Structural reason: the transformed conditional waiting-time laws have
+matching forward/reverse rate multisets on every transformed triplet, so
+the transformed WTD contribution vanishes exactly.
+
+Numerical backing: benchmark_exact.py,
+TRANSFORMED_SIGMA_WTD_IS_ZERO = True, acceptance tests 1, 5, and 6.
+
+
+CLAIM 3.  The exact compact observer is the 4-symbol second-order parity lift
+------------------------------------------------------------------------------
+
+Define the 4-symbol parity observer
+
+    {vis1, vis2, H_odd, H_even}
+
+with second-order evaluation, so that the effective observable state is
+the previous/current doublet.
+
+Then for the 4-state benchmark,
+
+    sigma_aff^parity-4 = sigma_aff^transformed = sigma_KLD^transformed
+
+exactly, to machine precision on the tested forcing grid.
+
+At stall,
+
+    sigma_aff^parity-4 = 7.410250
+    retention relative to transformed = 100%
+
+This is the central positive compression result in the package.
+
+Structural reason: the hidden block has two hidden states with
+deterministic alternation. Entry from visible state 1 always starts in
+hidden state 4. Entry from visible state 2 starts in a fixed mixture over
+hidden states 3 and 4. In both entry classes, the conditional exit law
+depends only on the parity of the hidden run length, not on the full run
+length.
+
+Order statement: this observer is exact only as a 4-symbol
+second-order observer. It is not the same observable as a first-order
+parity chain.
+
+Numerical backing: benchmark_exact.py, acceptance test 1,
+alphabet_compression.py, and observer_design.py.
+
+
+CLAIM 4.  The 6-symbol first-order parity chain is different and lossy
+----------------------------------------------------------------------
+
+The package also computes a 6-symbol first-order parity observable with
+bigram KLD. This is not the same object as the exact 4-symbol second-order
+parity lift.
+
+At stall,
+
+    sigma_KLD (parity-6 bigram)  = 0.551674
+    sigma_KLD (parity-4 doublet) = 7.410250
+
+so
+
+    parity-6 bigram < parity-4 doublet .
+
+These observables differ in both alphabet and effective Markov order and
+must not be compared as if one were a refinement of the other.
+
+Numerical backing: benchmark_exact.py, acceptance test 2.
+
+
+CLAIM 5.  Threshold-2 is near-exact, not exact
+-----------------------------------------------
+
+The threshold-2 observer keeps H_1 and H_2 separate and lumps H_{>=3}.
+
+At stall,
+
+    sigma_aff (threshold-2)          = 7.317995
+    retention relative to transformed = 98.755405%
+
+This observer is a very strong practical compression, but it is not
+structurally exact.
+
+Structural reason: the lumped n >= 3 tail mixes odd and even hidden
+run lengths, which have different exit laws. The loss is small because the
+tail mass is small:
+
+    r3 = 0.013807
+    r4 = 0.901442
+    r  = r3 * r4 = 0.01244595
+
+So the threshold-2 near-exactness comes from tiny omitted tail mass, not
+from a second exact invariant.
+
+Numerical backing: alphabet_compression.py, compression_structure.txt.
+
+
+CLAIM 6.  Correct observer-order statements must be kept explicit
+-----------------------------------------------------------------
+
+The package-level order statements for the 4-state benchmark are:
+
+    full-CG {1,2,H}              : second-order semi-Markov
+    H_n transformed observer     : second-order semi-Markov
+    parity-4 {1,2,H_odd,H_even} : second-order semi-Markov
+    parity-6 bigram chain        : first-order Markov observable, different object
+
+The exact compression result is about the 4-symbol second-order parity
+lift. Dropping the order statement would materially weaken the claim.
+
+Numerical backing: benchmark_exact.py, ORDER_STATEMENTS.
+
+
+CLAIM 7.  The ratchet is a controlled negative contrast
+-------------------------------------------------------
+
+For the flashing ratchet, the package computes sequence-order
+irreversibility on the semi-Markov embedded chain of inter-position jumps.
+
+At V_max = 5,
+
+    EPR                    = 0.427275
+    full-micro sigma_aff   = 0.050319
+    full-CG sigma_aff      = 0.000174
+    full-micro capture     = 11.78% of EPR
+    best 4-symbol retention = 16.01%
+    best 5-symbol retention = 53.40%
+
+So the 4-state exact compression mechanism does not transfer naively to
+the ratchet.
+
+Structural reason: the ratchet hidden ON/OFF dynamics are stochastic,
+single-step, and do not generate a parity-style collapse of hidden memory.
+There is no compact exact analogue of the 4-state parity lift in the
+observer classes tested here.
+
+This negative result is part of the theorem spine because it prevents
+overgeneralisation of the positive 4-state result.
+
+Numerical backing: ratchet_exact.py, observer_design.py.
+
+
+SUMMARY TABLE
+-------------
+
+Property                        4-state benchmark             Flashing ratchet
+---------------------------------------------------------------------------
+Canonical exact layer           benchmark_exact.py            ratchet_exact.py
+Transformed WTD term            = 0 exactly                   not zero in general
+Main transformed gain           purely sequence-level         mixed; timing remains important
+Exact compact observer found?   yes: parity-4, 2nd-order     no comparable compact exact lift
+Best compact result             parity-4 = 100% retention    best 4-sym = 16.01%, 5-sym = 53.40%
+Structural class                deterministic hidden altern.  stochastic hidden switching
+
+
+STATUS BOUNDARY
+---------------
+
+Locked:
+  - full 4-state exact decomposition
+  - exact transformed WTD vanishing in the 4-state benchmark
+  - exact parity-4 compression result
+  - threshold-2 near-exact result
+  - ratchet negative contrast at the tested semi-Markov level
+
+Not locked as a theorem:
+  - a general classification of when finite-memory exact lifts exist
+  - a general observer-design algorithm beyond the present heuristic search
+  - outward-facing prose or email wording

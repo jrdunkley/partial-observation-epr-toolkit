@@ -1,0 +1,72 @@
+VALIDATION SUMMARY
+==================
+
+This file records the canonical validation configuration shipped in the
+package.
+
+
+CANONICAL HARNESS
+-----------------
+
+The canonical finite-data validation layer is estimator_validation.py
+as currently shipped in this package.
+
+Its configuration is:
+
+    3 forcing values   : below stall, stall, above stall
+    4 trajectory lengths : 3000, 10000, 30000, 100000
+    16 repeats per grid point
+
+    Total: 3 x 4 x 16 = 192 runs
+
+This is the only validation configuration that should be described in the
+current package notes and summaries.
+
+
+REPORTED ESTIMATOR CHANNELS
+----------------------------
+
+The harness reports finite-data behaviour for:
+
+    1. full-CG sigma_aff
+    2. full-CG sigma_WTD
+    3. full-CG sigma_KLD
+    4. parity-4 sigma_KLD
+    5. threshold-2 sigma_KLD
+    6. corrected transformed H_n estimate
+
+The exact targets are imported from benchmark_exact.py.
+
+
+CURRENT ACCEPTANCE PICTURE
+--------------------------
+
+For the current canonical run at N = 100000, the long-N calibration
+summary is:
+
+    12 PASS, 3 WARN, 3 BIAS
+
+Interpretation:
+
+    PASS  = the mean estimate lies within 2 std of the exact target
+    WARN  = channels expected to be fragile at finite data in this
+            restrained harness
+    BIAS  = the long-N estimate still shows noticeable finite-sample bias
+            in this harness; it does not indicate a software or exact-layer
+            inconsistency
+
+The key read from the current harness is:
+
+    - parity-4 calibrates cleanly against the exact transformed target
+    - threshold-2 is also usable and remains close to the transformed target
+    - corrected H_n is a good reference but still noisier than compact lifts
+    - full-CG sigma_WTD is the fragile finite-data channel
+    - full-CG sigma_KLD inherits that fragility
+
+
+INTEGRITY RULE
+--------------
+
+Any note that describes the validation layer as a materially heavier
+historical harness does not match the current package and should be
+treated as outdated.

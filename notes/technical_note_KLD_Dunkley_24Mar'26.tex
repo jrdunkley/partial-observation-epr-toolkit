@@ -1,0 +1,54 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{parskip}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+\small
+
+{\Large \textbf{Compact observers for partially observed irreversibility: an exact compression result and a contrast case}}\\[0.4em]
+
+This note describes the connection between our work and the KLD estimator framework in \emph{Utilizing time-series measurements for entropy production estimation in partially observed systems}. The central result is that the transformed observer for your four-state benchmark admits an exact finite compression to four symbols, and we can identify the structural reason. A flashing-ratchet contrast case shows that this compression mechanism is not generic.
+
+\medskip
+\textbf{Setup and decomposition.}\quad
+For the four-state benchmark with hidden block $\{3,4\}$ and visible states $\{1,2\}$, the KLD estimator decomposes coarse-grained irreversibility as $\sigma_{\text{KLD}} = \sigma_{\text{aff}} + \sigma_{\text{WTD}}$, separating sequence-order and waiting-time contributions. At the visible-current stall point $x^* \approx -0.4619$, the full coarse-grained observer gives $\sigma_{\text{KLD}}^{\text{CG}} = 0.875$ against a microscopic EPR of $76.1$. The transformed observer, built from hidden-run symbols $H_n$, recovers $\sigma_{\text{KLD}}^{\text{trans}} = 7.410$, an eightfold gain. We find that $\sigma_{\text{WTD}}^{\text{trans}} = 0$ exactly at every forcing value tested: the entire transformed gain is in the sequence-order channel.
+
+\medskip
+\textbf{Four-symbol parity compression.}\quad
+The transformed observer nominally requires an unbounded alphabet $\{H_1, H_2, H_3, \ldots\}$. We show that for this benchmark, a four-symbol second-order observer
+\[
+  \{\text{vis}_1,\; \text{vis}_2,\; H_{\text{odd}},\; H_{\text{even}}\}
+\]
+captures $100\%$ of $\sigma_{\text{aff}}^{\text{trans}}$ to machine precision across the full forcing grid. The effective state is the previous/current doublet, so this is a second-order semi-Markov observer with four symbols.
+
+The structural reason is that the hidden block alternates deterministically: entry from visible state~$1$ always starts in hidden state~$4$, entry from visible state~$2$ starts in a fixed mixture over $\{3,4\}$, and in both cases the conditional exit distribution depends only on the parity of the hidden run length. The geometric factors $r^{(n-1)/2}$ cancel from the mixing weights within each parity class. This is an exact invariant of any two-state hidden block with deterministic internal alternation; it does not require special rate values.
+
+\medskip
+\textbf{Near-exact threshold observer.}\quad
+The threshold-2 observer, which keeps $H_1$ and $H_2$ separate and lumps all $H_{n \geq 3}$, retains $98.76\%$ of the transformed signal. This near-exactness comes not from approximating parity well, but from the fact that excursions of length $n \geq 3$ have negligible probability ($r = r_3 r_4 \approx 0.012$). The loss is proportional to the KLD between odd-exit and even-exit distributions weighted by this small tail mass.
+
+\medskip
+\textbf{Important order distinction.}\quad
+The compression result is about a four-symbol \emph{second-order} observer. A six-symbol first-order parity chain (bigram KLD) gives only $\sigma_{\text{KLD}} = 0.552$, far below the four-symbol doublet at $7.410$. These are different mathematical objects and must not be conflated.
+
+\medskip
+\textbf{Ratchet contrast: no compact exact observer.}\quad
+For a three-site flashing ratchet with stochastic ON/OFF hidden dynamics, we compute the analogous semi-Markov decomposition on the embedded chain of inter-position jumps. At $V_{\max} = 5$: EPR $= 0.427$, full-micro $\sigma_{\text{aff}} = 0.050$ ($11.8\%$ of EPR), full-CG $\sigma_{\text{aff}} = 0.0002$. The best four-symbol compact observer retains only $16\%$ of $\sigma_{\text{aff}}^{\text{micro}}$; the best five-symbol observer retains $53\%$. No compact exact lift exists in the searched observer class. The structural reason is that the hidden ON/OFF switching is stochastic and single-step, destroying the parity collapse.
+
+\medskip
+\textbf{Emerging question.}\quad
+The contrast between these two models suggests a classification problem: for which partially observed CTMCs does a finite-memory lift of bounded size capture all (or nearly all) of the transformed sequence-order signal? The four-state benchmark succeeds because the hidden block has deterministic alternation and a $Z_2$ parity symmetry. The ratchet fails because the hidden dynamics are stochastic. Candidate discriminating features include deterministic versus stochastic hidden structure, the spectral gap of the hidden block relative to exit rates, and finite symmetries of the hidden dynamics. The accompanying code package provides numerical tools for testing these features on new models.
+
+Kind regards,
+
+J. R. Dunkley, 24th March 2026
+
+\end{document}

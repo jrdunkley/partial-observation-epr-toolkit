@@ -1,0 +1,145 @@
+OBSERVER DESIGN NOTES
+=====================
+
+This document describes the current status of the observer-design layer
+implemented in observer_design.py.
+
+
+STATUS
+------
+
+This layer is useful, but it is not yet a theorem.
+
+It should be presented as an early algorithmic search layer with two clean
+behaviours:
+
+    1. it succeeds on the 4-state benchmark by recovering the exact parity
+       partition
+    2. it fails on the ratchet in a structurally informative way
+
+That is good evidence. It is not yet a general observer-design principle.
+
+
+INPUT ASSUMPTIONS
+-----------------
+
+The current search layer assumes a fixed hidden-structure class for each
+model.
+
+4-state benchmark:
+
+    The search space is over deterministic label maps
+
+        {H_1, ..., H_nmax} -> {0, ..., k-1}
+
+    for the transformed hidden-run symbols.
+
+    The reference value is the transformed sequence-order irreversibility
+    from benchmark_exact.py.
+
+Ratchet:
+
+    The search space is over deterministic refinement maps of the base
+    coarse partition on the semi-Markov embedded chain.
+
+    The reference value is the full-micro semi-Markov sigma_aff from
+    ratchet_exact.py.
+
+
+SCORING CRITERION
+-----------------
+
+The score is retained sequence-order irreversibility:
+
+    retention = candidate_sigma_aff / reference_sigma_aff
+
+This is the correct score for the present package because the design layer
+is explicitly about finite-memory lifts of the transformed sequence-level
+signal, not about total EPR recovery.
+
+No candidate is allowed to exceed the reference. The search code checks
+that explicitly.
+
+
+WHAT COUNTS AS SUCCESS
+----------------------
+
+Success in the 4-state benchmark means:
+
+    - the search recovers the parity partition as the best compact lift
+    - the recovered partition attains the exact transformed target
+    - the result is consistent with the canonical exact layer
+
+Current outcome:
+
+    best k=2 partition is parity
+    retention = 100%
+
+That is the correct benchmark behaviour.
+
+
+WHAT COUNTS AS FAILURE
+----------------------
+
+Failure in the ratchet does not mean the search code is broken.
+
+Here, failure means:
+
+    - no compact lift in the tested search space captures most of the full
+      micro sequence-order irreversibility
+    - the best compact observers remain far below the full-micro reference
+    - the failure has a readable structural explanation
+
+Current outcome at V_max = 5:
+
+    best 4-symbol lift retention = 16.0122%
+    best 5-symbol lift retention = 53.3980%
+
+This is informative failure. It shows that the 4-state exact compression
+mechanism is not generic.
+
+
+WHY THE BENCHMARK SUCCEEDS AND THE RATCHET FAILS
+-------------------------------------------------
+
+4-state benchmark:
+    - hidden dynamics alternate deterministically
+    - run-length parity is a sufficient summary statistic
+    - the transformed sequence-order signal collapses to a compact exact lift
+
+Ratchet:
+    - hidden ON/OFF switching is stochastic
+    - no finite parity-style summary appears in the tested lift class
+    - compact observers lose most of the transformed sequence-order signal
+
+So the design layer is already separating hidden structural classes, which
+is exactly what it should be doing at this stage.
+
+
+BOUNDARY OF THE CURRENT METHOD
+-------------------------------
+
+The present search layer does not solve:
+
+    - a general classification of when compact exact lifts exist
+    - scalable observer design for large hidden alphabets
+    - joint optimisation over symbol budget and Markov order in full
+      generality
+    - recovery of timing-channel information beyond the present
+      sequence-order objective
+
+Those remain open.
+
+
+CURRENT USE INSIDE THE PACKAGE
+------------------------------
+
+Use observer_design.py as:
+    - a benchmark sanity check against the exact 4-state result
+    - an early design heuristic for searching compact lifts
+    - a controlled failure detector on the ratchet
+
+Do not use it as:
+    - a general theorem engine
+    - a replacement for the canonical exact layer
+    - an outward-facing claim of solved observer design
